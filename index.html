@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ilesgsosa 97 Election — Official Voting Portal</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              850: '#0f172a',
+              900: '#0b132b',
+              950: '#070d1f',
+            },
+            emerald: {
+              850: '#064e3b',
+              950: '#022c22',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+    .pulse-live {
+      animation: pulseGlow 2s infinite;
+    }
+    input[type="radio"]:checked + .candidate-card {
+      border-color: #059669;
+      background-color: #ecfdf5;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.14);
+    }
+    input[type="radio"]:checked + .candidate-card .radio-dot {
+      border-color: #059669;
+      background-color: #059669;
+    }
+    input[type="radio"]:checked + .candidate-card .radio-dot::after {
+      content: '';
+      display: block;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: white;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- Top Storage Status Bar (Dismissible) -->
+  <div id="storage-mode-banner" class="bg-navy-950 text-slate-200 text-xs sm:text-sm py-2 px-4 border-b border-slate-800">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span id="storage-mode-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+        <p id="storage-mode-text">
+          <strong>Local Storage Mode:</strong> Add your free <em>JSONBin.io Bin ID & Access Key</em> in <strong>Admin → 4. Cloud JSON Sync</strong> (or at the top of the HTML script) for live multi-device syncing on GitHub Pages.
+        </p>
+      </div>
+      <button onclick="document.getElementById('storage-mode-banner').classList.add('hidden')" class="text-slate-400 hover:text-white px-2 py-1 rounded text-xs font-medium shrink-0" aria-label="Dismiss banner">
+        Dismiss
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Header Navigation -->
+  <header class="bg-gradient-to-r from-navy-950 via-emerald-950 to-navy-950 text-white shadow-lg sticky top-0 z-30 border-b border-emerald-900/70">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand / Crest -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-navy-950 font-display font-extrabold text-lg shadow-md shrink-0 border border-amber-300">
+          97
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="header-election-title" class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">
+              Ilesgsosa 97 Election
+            </h1>
+            <span id="status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-900 text-emerald-200 border border-emerald-700">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              Loading...
+            </span>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5 flex items-center gap-1.5">
+            <span>Official Alumni Electoral Portal</span>
+            <span>•</span>
+            <span class="font-mono text-amber-300" id="wat-live-clock">WAT: --:--:--</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Actions -->
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-nav-voter" onclick="switchView('voter')" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition bg-white/15 text-white hover:bg-white/25 border border-white/15">
+          Voting Portal
+        </button>
+        <!-- Public Results tab is strictly hidden until voting ends (4:00 PM WAT on Sat Dec 19, 2026) -->
+        <button id="btn-nav-results" onclick="switchView('results')" class="hidden px-3.5 py-2 rounded-xl text-sm font-semibold transition text-emerald-100 hover:bg-white/10">
+          Official Results
+        </button>
+        <button id="btn-nav-admin" onclick="openAdminGate()" class="px-3.5 py-2 rounded-xl text-sm font-semibold transition bg-amber-500 hover:bg-amber-400 text-navy-950 shadow-sm flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Admin</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast / Notification Bar -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- =========================================================
+         VIEW 1: COUNTDOWN STATE (Before Sat Dec 19, 2026 10:00 AM WAT)
+         ========================================================= -->
+    <section id="view-countdown" class="hidden space-y-8">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 overflow-hidden">
+        <div class="bg-gradient-to-br from-navy-950 via-emerald-950 to-navy-900 px-6 py-10 sm:px-10 sm:py-12 text-center text-white relative">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-semibold uppercase tracking-wider mb-4">
+            Upcoming Election • West Africa Time (WAT)
+          </span>
+          <h2 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight mb-3" id="countdown-title">
+            Ilesgsosa 97 Election
+          </h2>
+          <p class="text-slate-200 max-w-2xl mx-auto text-sm sm:text-base">
+            Voting opens on <strong>Saturday, 19th December 2026 at 10:00 AM WAT</strong> and closes at <strong>4:00 PM WAT</strong>. Accredited members will log in using their registered international phone number.
+          </p>
+
+          <!-- Countdown Timer Boxes -->
+          <div class="grid grid-cols-4 gap-2.5 sm:gap-5 max-w-xl mx-auto mt-8">
+            <div class="bg-navy-950/80 backdrop-blur border border-emerald-700/50 rounded-2xl p-3 sm:p-5">
+              <div id="cd-days" class="font-display text-2xl sm:text-4xl font-extrabold text-amber-400">00</div>
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider text-slate-300 mt-1 font-medium">Days</div>
+            </div>
+            <div class="bg-navy-950/80 backdrop-blur border border-emerald-700/50 rounded-2xl p-3 sm:p-5">
+              <div id="cd-hours" class="font-display text-2xl sm:text-4xl font-extrabold text-white">00</div>
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider text-slate-300 mt-1 font-medium">Hours</div>
+            </div>
+            <div class="bg-navy-950/80 backdrop-blur border border-emerald-700/50 rounded-2xl p-3 sm:p-5">
+              <div id="cd-minutes" class="font-display text-2xl sm:text-4xl font-extrabold text-white">00</div>
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider text-slate-300 mt-1 font-medium">Minutes</div>
+            </div>
+            <div class="bg-navy-950/80 backdrop-blur border border-emerald-700/50 rounded-2xl p-3 sm:p-5">
+              <div id="cd-seconds" class="font-display text-2xl sm:text-4xl font-extrabold text-emerald-300">00</div>
+              <div class="text-[11px] sm:text-xs uppercase tracking-wider text-slate-300 mt-1 font-medium">Seconds</div>
+            </div>
+          </div>
+
+          <!-- Start & End Window Display -->
+          <div class="mt-8 inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-6 bg-navy-950/70 border border-emerald-800/60 rounded-2xl px-5 py-3 text-xs sm:text-sm text-slate-200">
+            <div>
+              <span class="text-emerald-300 font-medium">Opens:</span>
+              <span id="cd-start-display" class="font-semibold text-white">--</span>
+            </div>
+            <span class="hidden sm:inline text-slate-600">|</span>
+            <div>
+              <span class="text-emerald-300 font-medium">Closes:</span>
+              <span id="cd-end-display" class="font-semibold text-white">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Candidate Slate Preview (No vote counts shown) -->
+        <div class="p-6 sm:p-8 bg-slate-50/70">
+          <div class="flex items-center justify-between mb-5">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-900">Official Positions & Contestants</h3>
+              <p class="text-xs sm:text-sm text-slate-500">Ballot selection unlocks automatically when polls open. Results remain sealed until voting closes.</p>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-200 text-slate-700" id="preview-post-count">0 Positions</span>
+          </div>
+          <div id="countdown-slate-preview" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: ACTIVE VOTING PORTAL (10:00 AM - 4:00 PM WAT)
+         ========================================================= -->
+    <section id="view-voting" class="hidden space-y-6">
+      <!-- Active Election Status Banner -->
+      <div class="bg-gradient-to-r from-navy-900 to-emerald-950 text-white rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border border-emerald-800">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-emerald-400 pulse-live shrink-0"></span>
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg">Polls Are Now Open — Cast Your Vote</h2>
+            <p class="text-xs text-slate-200">
+              Closes on <span id="active-end-display" class="font-semibold text-amber-300">--</span>. Results remain sealed until voting ends.
+            </p>
+          </div>
+        </div>
+        <div class="bg-navy-950/80 px-3.5 py-2 rounded-xl border border-emerald-700/70 text-xs font-mono text-emerald-100 shrink-0">
+          Closes in: <span id="active-time-remaining" class="font-bold text-amber-300">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- STEP A: VOTER PHONE LOGIN CARD -->
+      <div id="voter-login-card" class="max-w-lg mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mb-5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-xl sm:text-2xl text-slate-900">Voter Accreditation Login</h3>
+        <p class="text-sm text-slate-600 mt-1.5">
+          Enter your registered phone number in <strong>international format</strong> (e.g., <code class="bg-slate-100 px-1.5 py-0.5 rounded text-emerald-800 font-mono text-xs">+2348036754321</code> or <code class="bg-slate-100 px-1.5 py-0.5 rounded text-emerald-800 font-mono text-xs">+14567823</code>) to access your ballot.
+        </p>
+
+        <form id="voter-login-form" onsubmit="handleVoterLogin(event)" class="mt-6 space-y-4">
+          <div>
+            <label for="voter-phone-input" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Registered Phone Number (International Format)
+            </label>
+            <input
+              type="tel"
+              id="voter-phone-input"
+              placeholder="+2348036754321"
+              required
+              autocomplete="tel"
+              class="w-full px-4 py-3.5 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/15 outline-none text-base font-mono transition"
+            />
+            <p class="text-xs text-slate-500 mt-1.5">Include the plus sign (<code class="font-mono">+</code>) and country code.</p>
+          </div>
+
+          <div id="voter-login-error" class="hidden rounded-xl bg-red-50 border border-red-200 p-3.5 text-sm text-red-700 flex items-start gap-2.5">
+            <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="voter-login-error-text">Error message</span>
+          </div>
+
+          <button type="submit" id="btn-voter-login" class="w-full py-3.5 px-5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-base shadow-sm transition flex items-center justify-center gap-2">
+            <span>Verify & Access Ballot</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+
+        <!-- Sample Accredited Numbers (For Testing) -->
+        <div class="mt-6 pt-5 border-t border-slate-100">
+          <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Sample Accredited Numbers (Tap to Test)</p>
+          <div id="demo-phone-chips" class="flex flex-wrap gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP B: AUTHENTICATED BALLOT SHEET -->
+      <div id="voter-ballot-container" class="hidden max-w-3xl mx-auto space-y-6">
+        <div class="bg-white rounded-2xl border border-emerald-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
+              ✓
+            </div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Accredited Voter</div>
+              <div id="authenticated-phone-display" class="font-mono font-bold text-slate-900 text-base">+234...</div>
+            </div>
+          </div>
+          <button type="button" onclick="logoutVoter()" class="text-xs font-semibold text-slate-500 hover:text-red-600 px-3 py-2 rounded-lg hover:bg-slate-100 transition">
+            Switch Phone Number
+          </button>
+        </div>
+
+        <form id="ballot-form" onsubmit="openBallotConfirmModal(event)" class="space-y-6">
+          <div id="ballot-positions-list" class="space-y-6">
+            <!-- Positions & Radio Candidates rendered here -->
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-slate-600">
+              <p class="font-semibold text-slate-900">Ready to cast your ballot?</p>
+              <p class="text-xs text-slate-500">Once submitted, your choices are final and cannot be changed.</p>
+            </div>
+            <button type="submit" id="btn-open-confirm" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-base shadow-md transition flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Submit Official Ballot</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP C: VOTE RECEIPT / ALREADY VOTED SCREEN -->
+      <div id="voter-receipt-card" class="hidden max-w-lg mx-auto bg-white rounded-3xl shadow-sm border border-emerald-200 p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 id="receipt-heading" class="font-display font-extrabold text-2xl text-slate-900">Vote Successfully Recorded!</h3>
+        <p class="text-sm text-slate-600 mt-2">
+          Thank you for participating in the <strong class="text-slate-800">Ilesgsosa 97 Election</strong>. Your ballot has been securely tallied and your phone number (<span id="receipt-phone" class="font-mono font-semibold text-emerald-800"></span>) is recorded as voted.
+        </p>
+        <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+          <strong>Results Sealed Until Close of Polls:</strong> Official results are restricted to the Election Administrator during voting and will be published automatically here when polls close at <span id="receipt-close-time" class="font-semibold text-slate-800">Saturday, Dec 19, 2026 at 4:00 PM WAT</span>.
+        </div>
+        <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="resetVoterPortalToLogin()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+            Done / Return to Portal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: ELECTION RESULTS VIEW
+         - Strictly locked for public until voting ends (4:00 PM WAT)
+         - Automatically displayed to all visitors once voting closes
+         ========================================================= -->
+    <section id="view-results" class="hidden space-y-6">
+      <!-- LOCKED STATE (Shown if anyone tries to open Results before voting closes) -->
+      <div id="results-locked-screen" class="hidden max-w-xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-8 sm:p-10 text-center space-y-4">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs uppercase tracking-wider">
+          Results Sealed
+        </span>
+        <h2 class="font-display font-extrabold text-2xl text-slate-900">
+          Results Locked Until Voting Closes
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          To ensure a fair and impartial election, live vote tallies are restricted exclusively to the Election Administrator until the end of the voting period (<strong id="locked-end-time">Saturday, 19th December 2026 at 4:00 PM WAT</strong>).
+        </p>
+        <div class="pt-3 flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="switchView('voter')" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+            Return to Voting Portal
+          </button>
+          <button onclick="openAdminGate()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+            Admin Login
+          </button>
+        </div>
+      </div>
+
+      <!-- UNLOCKED PUBLIC RESULTS (Shown automatically after voting closes) -->
+      <div id="results-unlocked-content" class="hidden space-y-6">
+        <div class="bg-gradient-to-r from-navy-950 via-emerald-950 to-navy-950 rounded-3xl p-6 sm:p-8 text-white shadow-md border border-emerald-800">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span id="results-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-400 text-navy-950 mb-3">
+                Voting Closed • Official Final Results
+              </span>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold" id="results-election-title">
+                Ilesgsosa 97 Election — Final Standings
+              </h2>
+              <p class="text-slate-300 text-sm mt-1" id="results-subtitle">
+                Certified vote tallies per contested position.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 shrink-0">
+              <div class="bg-navy-950/80 border border-emerald-700/70 rounded-2xl px-4 py-3 text-center">
+                <div id="res-stat-votes" class="font-display text-2xl font-extrabold text-amber-400">0</div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-300">Ballots Cast</div>
+              </div>
+              <div class="bg-navy-950/80 border border-emerald-700/70 rounded-2xl px-4 py-3 text-center">
+                <div id="res-stat-turnout" class="font-display text-2xl font-extrabold text-white">0%</div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-300">Turnout</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Per Position Grid -->
+        <div id="public-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: ADMIN DASHBOARD
+         ========================================================= -->
+    <section id="view-admin" class="hidden space-y-6">
+      <!-- Admin Top Header -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 font-bold text-xs uppercase tracking-wider">Admin Control Center</span>
+            <span class="text-xs text-slate-400">•</span>
+            <span class="text-xs font-medium text-slate-500">West Africa Time (WAT / UTC+1)</span>
+          </div>
+          <h2 class="font-display font-extrabold text-2xl text-slate-900 mt-1">Election Management Dashboard</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportResultsCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Export Results CSV</span>
+          </button>
+          <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
+            Lock Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Positions</div>
+          <div id="admin-kpi-positions" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Accredited Voters</div>
+          <div id="admin-kpi-voters" class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Votes Cast</div>
+          <div id="admin-kpi-voted" class="font-display text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Voter Turnout</div>
+          <div id="admin-kpi-turnout" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0%</div>
+        </div>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <button onclick="switchAdminTab('live-results')" id="tab-btn-live-results" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-800 text-white">
+          1. Live Results & Turnout
+        </button>
+        <button onclick="switchAdminTab('schedule')" id="tab-btn-schedule" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+          2. Schedule & Positions
+        </button>
+        <button onclick="switchAdminTab('voters')" id="tab-btn-voters" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+          3. Accredited Voters
+        </button>
+        <button onclick="switchAdminTab('cloud-sync')" id="tab-btn-cloud-sync" class="admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+          4. Cloud JSON Sync (GitHub Pages)
+        </button>
+      </div>
+
+      <!-- TAB 1: LIVE RESULTS & SECURITY (Admin-Only During Voting) -->
+      <div id="admin-tab-live-results" class="admin-tab-panel space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-xs uppercase tracking-wider">Admin Exclusive Live Monitor</span>
+              <h3 class="font-display font-bold text-lg text-slate-900 mt-1">Real-Time Vote Tallies Per Position</h3>
+              <p class="text-sm text-slate-500">Only the Admin can view these counts while voting is open. Public visitors automatically unlock this view when polls close.</p>
+            </div>
+            <button type="button" onclick="pullFromCloudNow()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold shrink-0 transition">
+              ↻ Refresh Tallies
+            </button>
+          </div>
+          <div id="admin-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Admin PIN & Data Reset -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-3xl border border-slate-200 p-6">
+            <h4 class="font-display font-bold text-base text-slate-900">Change Admin Access PIN</h4>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Update your administrative PIN to protect election controls and live tallies.</p>
+            <form onsubmit="handleChangePin(event)" class="flex gap-2">
+              <input type="password" id="new-admin-pin" placeholder="Enter new PIN" minlength="4" maxlength="12" required class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">Update PIN</button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-rose-200 p-6">
+            <h4 class="font-display font-bold text-base text-rose-800">Reset Election Data</h4>
+            <p class="text-xs text-slate-600 mt-1 mb-4">Clear all cast votes or restore the default Ilesgsosa 97 slate & schedule.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openResetConfirmModal('votes')" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold">
+                Clear All Cast Votes Only
+              </button>
+              <button type="button" onclick="openResetConfirmModal('full')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">
+                Restore Default 97 Slate
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SCHEDULE & POSITIONS -->
+      <div id="admin-tab-schedule" class="admin-tab-panel hidden space-y-6">
+        <!-- Schedule Settings -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
+          <div>
+            <h3 class="font-display font-bold text-lg text-slate-900">Election Date & Time Configuration (WAT)</h3>
+            <p class="text-sm text-slate-500">Default schedule is <strong>Saturday, December 19, 2026 from 10:00 AM to 4:00 PM WAT (UTC+1)</strong>. Public results remain locked until the End Date & Time.</p>
+          </div>
+
+          <form onsubmit="saveScheduleSettings(event)" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="md:col-span-2">
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Election Title</label>
+              <input type="text" id="admin-input-title" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Voting Start Date & Time (WAT)</label>
+              <input type="datetime-local" id="admin-input-start" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Voting End Date & Time (WAT)</label>
+              <input type="datetime-local" id="admin-input-end" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-sm font-mono" />
+            </div>
+            <div class="md:col-span-2 flex flex-wrap items-center gap-3 pt-2">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+                Save Schedule Settings
+              </button>
+              <button type="button" onclick="restoreOfficialDec19Schedule()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition">
+                Reset to Sat Dec 19, 2026 (10 AM – 4 PM WAT)
+              </button>
+            </div>
+          </form>
+
+          <!-- Quick Simulation / Live Override Controls -->
+          <div class="pt-6 border-t border-slate-200">
+            <h4 class="font-display font-bold text-sm uppercase tracking-wider text-slate-500 mb-3">Quick Testing Controls (Instant State Simulation)</h4>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" onclick="quickSetCountdown()" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs sm:text-sm font-semibold transition">
+                ⏳ Test Countdown (Starts in 2 Mins)
+              </button>
+              <button type="button" onclick="quickStartNow()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs sm:text-sm font-semibold transition">
+                ▶ Test Open Voting Now (6 Hrs)
+              </button>
+              <button type="button" onclick="quickCloseNow()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-900 border border-rose-200 text-xs sm:text-sm font-semibold transition">
+                ⏹ Close Voting & Unlock Public Results Now
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create New Position Card -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6">
+          <h3 class="font-display font-bold text-lg text-slate-900 mb-1">Manage Positions & Contestants</h3>
+          <p class="text-sm text-slate-500 mb-4">All 9 Ilesgsosa 97 executive positions are pre-loaded below. You can also add new positions or contestants.</p>
+          <form onsubmit="handleAddPosition(event)" class="flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              id="new-position-title"
+              placeholder="e.g. Assistant Social Secretary"
+              required
+              class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-sm"
+            />
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-sm transition shrink-0">
+              + Create Position
+            </button>
+          </form>
+        </div>
+
+        <!-- Existing Positions & Contestants List -->
+        <div id="admin-positions-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- TAB 3: ACCREDITED VOTERS WHITELIST -->
+      <div id="admin-tab-voters" class="admin-tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Single / Bulk Paste Phone Numbers -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-900">Add / Bulk Paste Accredited Phone Numbers</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Enter numbers in international format (e.g., <code class="font-mono text-emerald-800">+2348036754321</code>, <code class="font-mono text-emerald-800">+14567823</code>). Separate multiple numbers with commas, spaces, or new lines.
+              </p>
+            </div>
+            <form onsubmit="handleBulkAddPhones(event)" class="space-y-3">
+              <textarea
+                id="bulk-phones-textarea"
+                rows="5"
+                placeholder="+2348036754321&#10;+14567823&#10;+447911123456"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-sm font-mono"
+              ></textarea>
+              <button type="submit" class="w-full py-2.5 px-5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+                Add Phone Numbers to Whitelist
+              </button>
+            </form>
+          </div>
+
+          <!-- Upload CSV / TXT File -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-900">Upload Voter List (.CSV or .TXT)</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                Upload a CSV or text file containing eligible members' international phone numbers. Duplicates are automatically skipped.
+              </p>
+              <label class="mt-4 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-6 cursor-pointer bg-slate-50/70 hover:bg-emerald-50/40 transition">
+                <svg class="w-8 h-8 text-emerald-700 mb-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <span class="text-sm font-semibold text-slate-700">Click to select CSV or TXT file</span>
+                <span class="text-xs text-slate-400 mt-1">Extracts all valid +international numbers</span>
+                <input type="file" id="voter-file-upload" accept=".csv,.txt" onchange="handleFileUpload(event)" class="hidden" />
+              </label>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900">
+              <strong>Format Tip:</strong> Ensure every phone number starts with <code class="font-mono">+</code> followed by country code and subscriber digits (7–15 digits).
+            </div>
+          </div>
+        </div>
+
+        <!-- Searchable Whitelist Table -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-display font-bold text-lg text-slate-900">Accredited Voters Registry</h3>
+              <p class="text-xs text-slate-500">Track who has cast their ballot in real time.</p>
+            </div>
+            <input
+              type="text"
+              id="voter-search-input"
+              oninput="renderAdminVotersList()"
+              placeholder="Search phone number..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none w-full sm:w-64"
+            />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+                  <th class="py-3 px-3">#</th>
+                  <th class="py-3 px-3">International Phone Number</th>
+                  <th class="py-3 px-3">Voting Status</th>
+                  <th class="py-3 px-3">Timestamp (WAT)</th>
+                  <th class="py-3 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-voters-tbody" class="divide-y divide-slate-100 text-sm">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: CLOUD JSON SYNC (JSONBIN.IO FOR GITHUB PAGES) -->
+      <div id="admin-tab-cloud-sync" class="admin-tab-panel hidden space-y-6">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-xs uppercase tracking-wider">Multi-Phone Read/Write JSON</span>
+              <h3 class="font-display font-bold text-lg text-slate-900 mt-1">JSONBin.io Cloud Sync Setup (For GitHub Pages)</h3>
+              <p class="text-sm text-slate-500 mt-0.5">
+                Connect a free <strong>JSONBin.io</strong> bin so voters on different smartphones read and write to one shared JSON file.
+              </p>
+            </div>
+            <button type="button" onclick="copyStarterJSON()" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs sm:text-sm shadow-xs transition shrink-0">
+              📋 Copy Current JSON for JSONBin
+            </button>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <p class="font-bold text-slate-900">Quick 2-Minute Setup:</p>
+            <ol class="list-decimal list-inside space-y-1 text-slate-600">
+              <li>Click <strong>"Copy Current JSON for JSONBin"</strong> above.</li>
+              <li>Sign in at <a href="https://jsonbin.io" target="_blank" rel="noopener" class="text-emerald-700 font-semibold underline">jsonbin.io</a>, click <strong>Create a Bin</strong>, paste the JSON, and click <strong>Create</strong>. Copy the <strong>Bin ID</strong>.</li>
+              <li>Go to <strong>API Keys</strong> on JSONBin, create a <strong>Scoped Access Key</strong> (with <em>Read</em> & <em>Update</em> permissions for that bin), and paste both values below—or paste them into <code class="font-mono text-xs bg-slate-200 px-1 rounded">JSONBIN_BIN_ID</code> and <code class="font-mono text-xs bg-slate-200 px-1 rounded">JSONBIN_ACCESS_KEY</code> inside <code class="font-mono text-xs bg-slate-200 px-1 rounded">index.html</code> before uploading to GitHub Pages.</li>
+            </ol>
+          </div>
+
+          <form onsubmit="saveJsonBinCredentials(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">JSONBin Bin ID</label>
+              <input
+                type="text"
+                id="admin-jsonbin-id"
+                placeholder="e.g. 6760a1b2e41b4d34e465abcd"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-sm font-mono"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">JSONBin Access Key (Read + Update)</label>
+              <input
+                type="password"
+                id="admin-jsonbin-key"
+                placeholder="$2a$10$..."
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-sm font-mono"
+              />
+            </div>
+            <div class="md:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+                Save & Sync Now
+              </button>
+              <button type="button" onclick="pullFromCloudNow()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition">
+                ↻ Refresh From Cloud JSON
+              </button>
+              <button type="button" onclick="clearJsonBinCredentials()" class="px-4 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold text-xs sm:text-sm transition">
+                Disconnect Cloud JSON
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span><strong>Ilesgsosa 97 Alumni Association</strong> — Official Electronic Voting System</span>
+      <span>Election Window: <strong>Sat, 19th Dec 2026 • 10:00 AM – 4:00 PM WAT (UTC+1)</strong></span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODALS (Admin PIN Login, Ballot Confirmation, Reset Confirm)
+       ========================================================= -->
+
+  <!-- Modal 1: Admin PIN Gate -->
+  <div id="modal-admin-pin" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-bold text-lg text-slate-900">Admin Verification</h3>
+        <button onclick="closeModal('modal-admin-pin')" class="text-slate-400 hover:text-slate-600 p-1">✕</button>
+      </div>
+      <p class="text-sm text-slate-600 mb-4">Enter the Election Admin PIN to manage positions, voter phone numbers, and view live tallies.</p>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+        <input
+          type="password"
+          id="admin-pin-input"
+          placeholder="Enter Admin PIN"
+          required
+          class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-center font-mono text-lg tracking-widest"
+        />
+        <p id="admin-pin-error" class="hidden text-xs text-red-600 font-medium text-center">Incorrect Admin PIN. Please try again.</p>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('modal-admin-pin')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-sm">Unlock Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Ballot Submission Confirmation -->
+  <div id="modal-ballot-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200">
+      <h3 class="font-display font-bold text-xl text-slate-900">Confirm Your Ballot</h3>
+      <p class="text-sm text-slate-600 mt-1">Please review your selections carefully. You can only vote <strong>once</strong>.</p>
+      <div id="ballot-summary-list" class="mt-4 space-y-2.5 max-h-60 overflow-y-auto bg-slate-50 p-4 rounded-2xl border border-slate-200 text-sm">
+        <!-- Summary items injected here -->
+      </div>
+      <div class="mt-6 flex gap-3">
+        <button type="button" onclick="closeModal('modal-ballot-confirm')" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">
+          Go Back & Edit
+        </button>
+        <button type="button" id="btn-final-cast-vote" onclick="confirmAndSubmitBallot()" class="flex-1 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm shadow-md">
+          Confirm & Cast Vote
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Custom Reset Confirmation (No native confirm/alert) -->
+  <div id="modal-reset-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="reset-modal-title" class="font-display font-bold text-lg text-slate-900">Confirm Action</h3>
+      <p id="reset-modal-desc" class="text-sm text-slate-600 mt-2">Are you sure you want to proceed?</p>
+      <div class="mt-6 flex gap-3">
+        <button type="button" onclick="closeModal('modal-reset-confirm')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Cancel</button>
+        <button type="button" id="reset-modal-confirm-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Yes, Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT LOGIC
+       ========================================================= -->
+  <script>
+    /**
+     * =========================================================
+     * HARDCODED CONFIGURATION FOR GITHUB PAGES + JSONBIN.IO
+     * Paste your JSONBin.io Bin ID and Scoped Access Key below
+     * before uploading index.html to GitHub Pages (or configure
+     * them inside Admin -> Tab 4).
+     * =========================================================
+     */
+    const JSONBIN_BIN_ID = "6b22a6cc1b791d55a1f84193";      // e.g. "6760a1b2e41b4d34e465abcd"
+    const JSONBIN_ACCESS_KEY = "$2a$10$H7l.yqZATgL/tnrqUM6pN.H7jpGJonlawQ.YGsEVjOwAAATi4Ly8u";  // e.g. "$2a$10$yourScopedAccessKeyHere"
+
+    const STORAGE_KEY = 'ilesgsosa_97_election_state_v6';
+    const CLOUD_CREDS_KEY = 'ilesgsosa_97_jsonbin_creds_v1';
+
+    // Official Election Window: Saturday, 19th December 2026, 10:00 AM - 4:00 PM WAT (UTC+1)
+    const OFFICIAL_START_WAT = '2026-12-19T10:00';
+    const OFFICIAL_END_WAT = '2026-12-19T16:00';
+
+    // Deduplicated & Normalized Accredited Voters List (149 E.164 International Phone Numbers)
+    const INITIAL_ACCREDITED_PHONES = [
+      "+15878890640", "+2349032292691", "+2348062554365", "+2348065231925", "+447512992745",
+      "+2348034493101", "+2348032448790", "+2348131694466", "+2348034479295", "+2348038095648",
+      "+2347030821159", "+2348036323397", "+2347036397142", "+2347051267472", "+2348038584772",
+      "+2347034582692", "+2348061675606", "+447506518940", "+2348020542368", "+2348183604879",
+      "+2349078242309", "+2348033072459", "+2348037286015", "+2347069440560", "+2348062195463",
+      "+2349071001272", "+2347034746541", "+2347039085500", "+2348034163674", "+2348035063681",
+      "+447447139581", "+2349039020737", "+447943767598", "+2348060149854", "+2348100008389",
+      "+27744326507", "+2348035644880", "+2348037126954", "+2347039071675", "+2348034684871",
+      "+2348036413604", "+2348034307583", "+2349038195126", "+2349092150375", "+2348033543004",
+      "+2348036914457", "+2348056565886", "+2348053229734", "+2348032114516", "+2349062143388",
+      "+2348033799384", "+2349073873440", "+2348039135804", "+2348064629664", "+2347065456961",
+      "+447402999457", "+19727109570", "+2347036690075", "+2348035032765", "+2348038596953",
+      "+2348064169399", "+2348034660566", "+2349051141586", "+2348034476638", "+2348034985563",
+      "+2347085176161", "+2348124490731", "+2348033711246", "+2348051387517", "+447572033189",
+      "+2348136082030", "+2348133032734", "+2347030337107", "+2348035547961", "+18322025126",
+      "+12898291080", "+2348069548347", "+2348035727195", "+2348036249066", "+2348038259002",
+      "+2348132429144", "+16147073469", "+2348066753270", "+2347037707605", "+2347030203088",
+      "+2348035063865", "+2348033527935", "+2348055931902", "+2348074096567", "+2348038274217",
+      "+2348038360319", "+2348052034818", "+2348068018463", "+2348163434871", "+2348035274175",
+      "+2348032966890", "+2347037888917", "+2348185187881", "+2348034240833", "+2349049293474",
+      "+2348064119579", "+2348067127621", "+14436839128", "+2348038469877", "+2347054873257",
+      "+14166252785", "+2348030600998", "+2348020910117", "+2347037860874", "+447927574803",
+      "+2348033959396", "+2349091235115", "+2348038684461", "+2349015521646", "+2348055122271",
+      "+2347018659399", "+2349121168320", "+2348064891139", "+2348052621238", "+2348038124442",
+      "+2348062949380", "+447898886371", "+2348061628131", "+2349090011019", "+2348028275474",
+      "+2348033066934", "+2349059238228", "+2348034837264", "+2347062030520", "+447526500252",
+      "+12404866275", "+2348065073762", "+2348056760161", "+447936876726", "+18254371595",
+      "+2348035652400", "+16173720226", "+2348036708332", "+447469755619", "+2348033799014",
+      "+18167853755", "+2348036846397", "+2349072920036", "+2348035876492", "+13477012103",
+      "+2348035821653", "+2348033726238", "+447448294099", "+2347031875638", "+2348060348287",
+      "+447401674424", "+2348037126054", "+2348087183331", "+2347035617495", "+2348067030572",
+      "+2349015194994", "+2348067229674", "+2348067923022", "+447792051222", "+447412809835",
+      "+2348033549871", "+16474023243", "+2348035841619"
+    ];
+
+    // Default Election State with Official Schedule & Hardcoded 9 Executive Positions
+    function createDefaultState() {
+      return {
+        electionTitle: 'Ilesgsosa 97 Election',
+        adminPin: '9197',
+        startWat: OFFICIAL_START_WAT,
+        endWat: OFFICIAL_END_WAT,
+        positions: [
+          {
+            id: 'pos_chairlady',
+            title: 'Chairlady',
+            candidates: [
+              { id: 'cand_chairlady_1', name: 'YUSUF ESTHER OLUWADUNNI', votes: 0 }
+            ]
+          },
+          {
+            id: 'pos_vice_chairman',
+            title: 'Vice Chairman',
+            candidates: [
+              { id: 'cand_vc_1', name: 'Engr. Pst. Adeniji Toyosi Adelowokan', votes: 0 }
+            ]
+          },
+          {
+            id: 'pos_gen_sec',
+            title: 'General Secretary',
+            candidates: [
+              { id: 'cand_gs_1', name: 'Biola Elfrida Fatiregun', votes: 0 },
+              { id: 'cand_gs_2', name: 'PST Bakara Hussein', votes: 0 }
+            ]
+          },
+          {
+            id: 'pos_dep_gen_sec',
+            title: 'Deputy Gen. Secretary',
+            candidates: [
+              { id: 'cand_dgs_1', name: 'Olaonipekun Olatunde', votes: 0 }
+            ]
+          },
+          {
+            id: 'pos_pub_sec',
+            title: 'Publicity Secretary',
+            candidates: [
+              { id: 'cand_ps_1', name: 'Oladewusi Olubunmi (Ilori)', votes: 0 }
+            ]
+          },
+          {
+            id: 'pos_soc_sec',
+            title: 'Social Secretary',
+            candidates: [
+              { id: 'cand_ss_1', name: 'Kikelomo Ajibade Akobi', votes: 0 }
+            ]
+          },
+          {
+            id: 'pos_welfare_sec',
+            title: 'Community & Welfare Secretary',
+            candidates: [
+              { id: 'cand_ws_1', name: 'Adewole Abimbola', votes: 0 }
+            ]
+          },
+          {
+            id: 'pos_treasurer',
+            title: 'Treasurer',
+            candidates: [
+              { id: 'cand_tr_1', name: 'Adetola Adekanbi', votes: 0 }
+            ]
+          },
+          {
+            id: 'pos_fin_sec',
+            title: 'Financial Secretary',
+            candidates: [
+              { id: 'cand_fs_1', name: 'Olusola Omole, FCA', votes: 0 }
+            ]
+          }
+        ],
+        accreditedPhones: [...INITIAL_ACCREDITED_PHONES],
+        votedRecords: {} // { "+234803...": "2026-12-19 10:15:22 WAT" }
+      };
+    }
+
+    // Application Runtime Variables
+    let electionState = loadLocalState();
+    let currentView = 'voter'; // 'voter' | 'results' | 'admin'
+    let isAdminAuthenticated = false;
+    let authenticatedVoterPhone = null;
+    let lastKnownPhase = null;
+
+    /**
+     * =========================================================
+     * STORAGE & CLOUD SYNC LAYER (LOCALSTORAGE + JSONBIN.IO)
+     * =========================================================
+     */
+    function getCloudCreds() {
+      if (JSONBIN_BIN_ID.trim() && JSONBIN_ACCESS_KEY.trim()) {
+        return { binId: JSONBIN_BIN_ID.trim(), accessKey: JSONBIN_ACCESS_KEY.trim() };
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(CLOUD_CREDS_KEY) || 'null');
+        if (saved && saved.binId && saved.accessKey) return saved;
+      } catch (e) {
+        console.warn('Could not read cloud credentials', e);
+      }
+      return null;
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.positions)) return parsed;
+        }
+      } catch (e) {
+        console.warn('Failed to parse local election state, using defaults', e);
+      }
+      const def = createDefaultState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function saveLocalState(state) {
+      electionState = state;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('LocalStorage save failed', e);
+      }
+    }
+
+    async function fetchCloudState() {
+      const creds = getCloudCreds();
+      if (!creds) return null;
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${creds.binId}/latest`, {
+        method: 'GET',
+        headers: {
+          'X-Access-Key': creds.accessKey,
+          'X-Bin-Meta': 'false'
+        }
+      });
+      if (!res.ok) throw new Error(`Cloud read error (${res.status})`);
+      const record = await res.json();
+      if (record && Array.isArray(record.positions)) {
+        saveLocalState(record);
+        return record;
+      }
+      return null;
+    }
+
+    async function pushCloudState(stateToSave) {
+      saveLocalState(stateToSave);
+      const creds = getCloudCreds();
+      if (!creds) return true;
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${creds.binId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Access-Key': creds.accessKey
+        },
+        body: JSON.stringify(stateToSave)
+      });
+      if (!res.ok) throw new Error(`Cloud write error (${res.status})`);
+      return true;
+    }
+
+    function updateStorageBanner() {
+      const creds = getCloudCreds();
+      const dot = document.getElementById('storage-mode-dot');
+      const text = document.getElementById('storage-mode-text');
+      if (creds) {
+        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        text.innerHTML = `<strong>Cloud JSON Sync Active:</strong> Connected to JSONBin (<code class="font-mono text-amber-300">${escapeHtml(creds.binId)}</code>). All votes sync live across devices.`;
+      } else {
+        dot.className = 'inline-block w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+        text.innerHTML = `<strong>Local Storage Mode:</strong> Add your free <em>JSONBin.io Bin ID & Access Key</em> in <strong>Admin → 4. Cloud JSON Sync</strong> (or at the top of the HTML script) for live multi-device syncing on GitHub Pages.`;
+      }
+    }
+
+    /**
+     * =========================================================
+     * WEST AFRICA TIME (WAT / UTC+1) ENGINE
+     * =========================================================
+     */
+    function parseWatToUtcMs(watStr) {
+      // Expected format: "YYYY-MM-DDTHH:mm" in WAT (UTC+01:00)
+      if (!watStr) return Date.now();
+      const normalized = watStr.length === 16 ? `${watStr}:00+01:00` : `${watStr}+01:00`;
+      const ms = Date.parse(normalized);
+      return Number.isNaN(ms) ? Date.now() : ms;
+    }
+
+    function formatUtcMsToWatInput(utcMs) {
+      // Convert UTC timestamp to WAT (+1 hour) and format as YYYY-MM-DDTHH:mm
+      const watDate = new Date(utcMs + 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${watDate.getUTCFullYear()}-${pad(watDate.getUTCMonth() + 1)}-${pad(watDate.getUTCDate())}T${pad(watDate.getUTCHours())}:${pad(watDate.getUTCMinutes())}`;
+    }
+
+    function formatWatHuman(watStr) {
+      const ms = parseWatToUtcMs(watStr);
+      const watDate = new Date(ms + 3600 * 1000);
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const dayName = days[watDate.getUTCDay()];
+      const dayNum = watDate.getUTCDate();
+      const monthName = months[watDate.getUTCMonth()];
+      const year = watDate.getUTCFullYear();
+      let hours = watDate.getUTCHours();
+      const minutes = String(watDate.getUTCMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      return `${dayName}, ${dayNum} ${monthName} ${year} • ${hours}:${minutes} ${ampm} WAT`;
+    }
+
+    function getCurrentWatTimestampString() {
+      const watDate = new Date(Date.now() + 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${watDate.getUTCFullYear()}-${pad(watDate.getUTCMonth() + 1)}-${pad(watDate.getUTCDate())} ${pad(watDate.getUTCHours())}:${pad(watDate.getUTCMinutes())}:${pad(watDate.getUTCSeconds())} WAT`;
+    }
+
+    function getElectionPhase() {
+      const now = Date.now();
+      const startMs = parseWatToUtcMs(electionState.startWat);
+      const endMs = parseWatToUtcMs(electionState.endWat);
+      if (now < startMs) return 'countdown';
+      if (now >= startMs && now < endMs) return 'active';
+      return 'closed';
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const minutes = Math.floor((totalSec % 3600) / 60);
+      const seconds = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return { days: pad(days), hours: pad(hours), minutes: pad(minutes), seconds: pad(seconds) };
+    }
+
+    /**
+     * =========================================================
+     * PHONE NORMALIZATION & ACCREDITATION MATCHING
+     * =========================================================
+     */
+    function normalizePhone(raw) {
+      if (!raw) return '';
+      let cleaned = String(raw).trim().replace(/[\s\-().]/g, '');
+      if (!cleaned) return '';
+
+      // If entered with leading 00 (international prefix)
+      if (cleaned.startsWith('00')) {
+        cleaned = '+' + cleaned.slice(2);
+      }
+
+      // Strip non-digits except leading +
+      if (cleaned.startsWith('+')) {
+        cleaned = '+' + cleaned.slice(1).replace(/\D/g, '');
+      } else {
+        const digits = cleaned.replace(/\D/g, '');
+        if (!digits) return '';
+        // Handle local Nigerian 11-digit format (080..., 070..., 081..., 090..., 091...)
+        if (digits.length === 11 && digits.startsWith('0')) {
+          cleaned = '+234' + digits.slice(1);
+        } else if (digits.length === 10 && /^[789][01]\d{8}$/.test(digits)) {
+          cleaned = '+234' + digits;
+        } else if (digits.length === 11 && digits.startsWith('07') && /^07[45789]\d{8}$/.test(digits)) {
+          // UK 11-digit mobile starting with 07
+          cleaned = '+44' + digits.slice(1);
+        } else {
+          cleaned = '+' + digits;
+        }
+      }
+
+      // Validate E.164 length (+ followed by 8 to 15 digits)
+      if (!/^\+\d{8,15}$/.test(cleaned)) return '';
+      return cleaned;
+    }
+
+    function findAccreditedPhoneMatch(rawInput) {
+      const normalized = normalizePhone(rawInput);
+      if (!normalized) return null;
+      if (electionState.accreditedPhones.includes(normalized)) {
+        return normalized;
+      }
+      // Fallback: check UK/US variation if user omitted country code on 10-digit number
+      const digitsOnly = normalized.slice(1);
+      for (const acc of electionState.accreditedPhones) {
+        if (acc.endsWith(digitsOnly) && digitsOnly.length >= 10) {
+          return acc;
+        }
+      }
+      return null;
+    }
+
+    /**
+     * =========================================================
+     * VIEW ROUTING & LIVE CLOCK TICKER
+     * =========================================================
+     */
+    function switchView(target) {
+      const phase = getElectionPhase();
+      currentView = target;
+
+      document.getElementById('view-countdown').classList.add('hidden');
+      document.getElementById('view-voting').classList.add('hidden');
+      document.getElementById('view-results').classList.add('hidden');
+      document.getElementById('view-admin').classList.add('hidden');
+
+      if (target === 'admin') {
+        if (!isAdminAuthenticated) {
+          openAdminGate();
+          return;
+        }
+        document.getElementById('view-admin').classList.remove('hidden');
+        renderAdminDashboard();
+        return;
+      }
+
+      if (target === 'results') {
+        document.getElementById('view-results').classList.remove('hidden');
+        renderResultsView();
+        return;
+      }
+
+      // Default: 'voter' view adapts automatically to election phase
+      if (phase === 'countdown') {
+        document.getElementById('view-countdown').classList.remove('hidden');
+        renderCountdownSlate();
+      } else if (phase === 'active') {
+        document.getElementById('view-voting').classList.remove('hidden');
+        renderDemoPhoneChips();
+      } else {
+        // Voting is closed -> automatically redirect visitors to Results page
+        currentView = 'results';
+        document.getElementById('view-results').classList.remove('hidden');
+        renderResultsView();
+      }
+    }
+
+    function updateClockAndState() {
+      // Update WAT clock in header
+      const watNow = new Date(Date.now() + 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('wat-live-clock').textContent =
+        `WAT: ${pad(watNow.getUTCHours())}:${pad(watNow.getUTCMinutes())}:${pad(watNow.getUTCSeconds())}`;
+
+      // Update Election Titles
+      document.getElementById('header-election-title').textContent = electionState.electionTitle;
+      document.getElementById('countdown-title').textContent = electionState.electionTitle;
+      document.getElementById('results-election-title').textContent = `${electionState.electionTitle} — Final Standings`;
+
+      const phase = getElectionPhase();
+      const statusPill = document.getElementById('status-pill');
+      const navResultsBtn = document.getElementById('btn-nav-results');
+
+      if (phase === 'countdown') {
+        statusPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Upcoming';
+        navResultsBtn.classList.add('hidden');
+
+        const remaining = parseWatToUtcMs(electionState.startWat) - Date.now();
+        const dur = formatDuration(remaining);
+        document.getElementById('cd-days').textContent = dur.days;
+        document.getElementById('cd-hours').textContent = dur.hours;
+        document.getElementById('cd-minutes').textContent = dur.minutes;
+        document.getElementById('cd-seconds').textContent = dur.seconds;
+        document.getElementById('cd-start-display').textContent = formatWatHuman(electionState.startWat);
+        document.getElementById('cd-end-display').textContent = formatWatHuman(electionState.endWat);
+      } else if (phase === 'active') {
+        statusPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/25 text-emerald-200 border border-emerald-400/40';
+        statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Polls Open';
+        navResultsBtn.classList.add('hidden');
+
+        const remaining = parseWatToUtcMs(electionState.endWat) - Date.now();
+        const dur = formatDuration(remaining);
+        document.getElementById('active-end-display').textContent = formatWatHuman(electionState.endWat);
+        document.getElementById('active-time-remaining').textContent = `${dur.hours}:${dur.minutes}:${dur.seconds}`;
+      } else {
+        statusPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/25 text-rose-200 border border-rose-400/40';
+        statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span> Voting Closed';
+        navResultsBtn.classList.remove('hidden');
+      }
+
+      // Automatically switch views when phase transitions (e.g., Countdown -> Active, or Active -> Closed)
+      if (lastKnownPhase !== phase) {
+        lastKnownPhase = phase;
+        if (currentView !== 'admin') {
+          switchView(phase === 'closed' ? 'results' : 'voter');
+        }
+      }
+    }
+
+    /**
+     * =========================================================
+     * COUNTDOWN SLATE PREVIEW (NO VOTE COUNTS)
+     * =========================================================
+     */
+    function renderCountdownSlate() {
+      const grid = document.getElementById('countdown-slate-preview');
+      document.getElementById('preview-post-count').textContent = `${electionState.positions.length} Positions`;
+      grid.innerHTML = electionState.positions.map((pos, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">
+              Post ${idx + 1}
+            </span>
+            <span class="text-xs text-slate-400">${pos.candidates.length} Contestant${pos.candidates.length === 1 ? '' : 's'}</span>
+          </div>
+          <h4 class="font-display font-bold text-base text-slate-900 mb-3">${escapeHtml(pos.title)}</h4>
+          <ul class="space-y-2">
+            ${pos.candidates.map((cand, cIdx) => `
+              <li class="flex items-center gap-2.5 text-sm text-slate-700 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                <span class="w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold flex items-center justify-center shrink-0">${cIdx + 1}</span>
+                <span class="font-medium">${escapeHtml(cand.name)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * =========================================================
+     * VOTER AUTHENTICATION & BALLOT CASTING
+     * =========================================================
+     */
+    function renderDemoPhoneChips() {
+      const container = document.getElementById('demo-phone-chips');
+      if (!container) return;
+      const samples = electionState.accreditedPhones.slice(0, 4);
+      container.innerHTML = samples.map((phone) => `
+        <button type="button" onclick="fillSamplePhone('${escapeHtml(phone)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-900 font-mono text-xs transition">
+          ${escapeHtml(phone)}
+        </button>
+      `).join('');
+    }
+
+    function fillSamplePhone(phone) {
+      const input = document.getElementById('voter-phone-input');
+      if (input) {
+        input.value = phone;
+        input.focus();
+      }
+    }
+
+    async function handleVoterLogin(event) {
+      event.preventDefault();
+      const errorBox = document.getElementById('voter-login-error');
+      const errorText = document.getElementById('voter-login-error-text');
+      const loginBtn = document.getElementById('btn-voter-login');
+      errorBox.classList.add('hidden');
+
+      if (getElectionPhase() !== 'active') {
+        switchView('voter');
+        return;
+      }
+
+      const rawPhone = document.getElementById('voter-phone-input').value;
+      loginBtn.disabled = true;
+      loginBtn.innerHTML = '<span>Verifying Accreditation...</span>';
+
+      try {
+        // Pull latest cloud state if configured so we have up-to-date votedRecords
+        await fetchCloudState().catch(() => null);
+
+        const matchedPhone = findAccreditedPhoneMatch(rawPhone);
+        if (!matchedPhone) {
+          errorText.textContent = 'Phone number not found on the accredited Ilesgsosa 97 voter register. Please check your international country code and try again.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        // Check if this voter has already cast their ballot
+        if (electionState.votedRecords && electionState.votedRecords[matchedPhone]) {
+          showReceiptScreen(matchedPhone, true);
+          return;
+        }
+
+        authenticatedVoterPhone = matchedPhone;
+        document.getElementById('authenticated-phone-display').textContent = matchedPhone;
+        document.getElementById('voter-login-card').classList.add('hidden');
+        document.getElementById('voter-receipt-card').classList.add('hidden');
+        document.getElementById('voter-ballot-container').classList.remove('hidden');
+        renderBallotSheet();
+        showToast('Accreditation verified. You may now cast your ballot.', 'success');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = `
+          <span>Verify & Access Ballot</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        `;
+      }
+    }
+
+    function renderBallotSheet() {
+      const container = document.getElementById('ballot-positions-list');
+      container.innerHTML = electionState.positions.map((pos, pIdx) => `
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+          <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Position ${pIdx + 1} of ${electionState.positions.length}</span>
+              <h4 class="font-display font-bold text-lg sm:text-xl text-slate-900 mt-0.5">${escapeHtml(pos.title)}</h4>
+            </div>
+            <span class="text-xs font-medium text-slate-400">Select 1 candidate</span>
+          </div>
+
+          <div class="space-y-3">
+            ${pos.candidates.map((cand, cIdx) => `
+              <label class="block cursor-pointer select-none">
+                <input
+                  type="radio"
+                  name="ballot_${escapeHtml(pos.id)}"
+                  value="${escapeHtml(cand.id)}"
+                  required
+                  class="sr-only"
+                />
+                <div class="candidate-card flex items-center justify-between gap-3 p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 transition">
+                  <div class="flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+                      ${cIdx + 1}
+                    </span>
+                    <span class="font-semibold text-slate-900 text-sm sm:text-base">${escapeHtml(cand.name)}</span>
+                  </div>
+                  <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center shrink-0 transition"></span>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openBallotConfirmModal(event) {
+      event.preventDefault();
+      if (!authenticatedVoterPhone) return;
+
+      const summaryList = document.getElementById('ballot-summary-list');
+      const itemsHtml = [];
+
+      for (const pos of electionState.positions) {
+        const selectedInput = document.querySelector(`input[name="ballot_${pos.id}"]:checked`);
+        if (!selectedInput) {
+          showToast(`Please select a candidate for ${pos.title}.`, 'error');
+          return;
+        }
+        const candidate = pos.candidates.find((c) => c.id === selectedInput.value);
+        itemsHtml.push(`
+          <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-200/70 last:border-b-0 last:pb-0">
+            <span class="text-xs font-semibold text-slate-500">${escapeHtml(pos.title)}</span>
+            <span class="text-xs font-bold text-emerald-900 text-right">${escapeHtml(candidate ? candidate.name : '')}</span>
+          </div>
+        `);
+      }
+
+      summaryList.innerHTML = itemsHtml.join('');
+      openModal('modal-ballot-confirm');
+    }
+
+    async function confirmAndSubmitBallot() {
+      if (!authenticatedVoterPhone) return;
+      const submitBtn = document.getElementById('btn-final-cast-vote');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Recording Ballot...';
+
+      try {
+        if (getElectionPhase() !== 'active') {
+          closeModal('modal-ballot-confirm');
+          showToast('Voting period has ended.', 'error');
+          switchView('results');
+          return;
+        }
+
+        // Gather selected candidate IDs before fetching latest cloud JSON
+        const selections = {};
+        for (const pos of electionState.positions) {
+          const selectedInput = document.querySelector(`input[name="ballot_${pos.id}"]:checked`);
+          if (!selectedInput) {
+            throw new Error(`Missing selection for ${pos.title}`);
+          }
+          selections[pos.id] = selectedInput.value;
+        }
+
+        // Fetch fresh cloud record to prevent double voting or overwriting concurrent votes
+        const latestState = (await fetchCloudState().catch(() => null)) || JSON.parse(JSON.stringify(electionState));
+
+        if (latestState.votedRecords && latestState.votedRecords[authenticatedVoterPhone]) {
+          closeModal('modal-ballot-confirm');
+          showReceiptScreen(authenticatedVoterPhone, true);
+          return;
+        }
+
+        // Increment vote counts
+        for (const pos of latestState.positions) {
+          const chosenCandId = selections[pos.id];
+          const cand = pos.candidates.find((c) => c.id === chosenCandId);
+          if (cand) {
+            cand.votes = (Number(cand.votes) || 0) + 1;
+          }
+        }
+
+        // Lock voter phone number
+        if (!latestState.votedRecords) latestState.votedRecords = {};
+        latestState.votedRecords[authenticatedVoterPhone] = getCurrentWatTimestampString();
+
+        await pushCloudState(latestState);
+
+        const votedPhone = authenticatedVoterPhone;
+        authenticatedVoterPhone = null;
+        closeModal('modal-ballot-confirm');
+        showReceiptScreen(votedPhone, false);
+        showToast('Your official ballot has been submitted!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Could not submit ballot. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Confirm & Cast Vote';
+      }
+    }
+
+    function showReceiptScreen(phone, alreadyVoted) {
+      document.getElementById('voter-login-card').classList.add('hidden');
+      document.getElementById('voter-ballot-container').classList.add('hidden');
+      document.getElementById('voter-receipt-card').classList.remove('hidden');
+
+      document.getElementById('receipt-heading').textContent = alreadyVoted
+        ? 'Ballot Already Cast'
+        : 'Vote Successfully Recorded!';
+      document.getElementById('receipt-phone').textContent = phone;
+      document.getElementById('receipt-close-time').textContent = formatWatHuman(electionState.endWat);
+    }
+
+    function logoutVoter() {
+      authenticatedVoterPhone = null;
+      resetVoterPortalToLogin();
+    }
+
+    function resetVoterPortalToLogin() {
+      authenticatedVoterPhone = null;
+      document.getElementById('voter-phone-input').value = '';
+      document.getElementById('voter-login-error').classList.add('hidden');
+      document.getElementById('voter-ballot-container').classList.add('hidden');
+      document.getElementById('voter-receipt-card').classList.add('hidden');
+      document.getElementById('voter-login-card').classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================
+     * RESULTS VIEW (LOCKED UNTIL END OF VOTING FOR PUBLIC)
+     * =========================================================
+     */
+    function renderResultsView() {
+      const phase = getElectionPhase();
+      const lockedScreen = document.getElementById('results-locked-screen');
+      const unlockedContent = document.getElementById('results-unlocked-content');
+
+      if (phase !== 'closed') {
+        lockedScreen.classList.remove('hidden');
+        unlockedContent.classList.add('hidden');
+        document.getElementById('locked-end-time').textContent = formatWatHuman(electionState.endWat);
+        return;
+      }
+
+      lockedScreen.classList.add('hidden');
+      unlockedContent.classList.remove('hidden');
+
+      const totalAccredited = electionState.accreditedPhones.length;
+      const totalVoted = Object.keys(electionState.votedRecords || {}).length;
+      const turnoutPct = totalAccredited > 0 ? Math.round((totalVoted / totalAccredited) * 100) : 0;
+
+      document.getElementById('res-stat-votes').textContent = totalVoted;
+      document.getElementById('res-stat-turnout').textContent = `${turnoutPct}%`;
+
+      const grid = document.getElementById('public-results-grid');
+      grid.innerHTML = buildPositionResultCardsHtml(electionState.positions);
+    }
+
+    function buildPositionResultCardsHtml(positions) {
+      return positions.map((pos) => {
+        const totalPosVotes = pos.candidates.reduce((sum, c) => sum + (Number(c.votes) || 0), 0);
+        const sorted = [...pos.candidates].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+        const maxVotes = sorted.length > 0 ? (sorted[0].votes || 0) : 0;
+
+        return `
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+              <h4 class="font-display font-bold text-lg text-slate-900">${escapeHtml(pos.title)}</h4>
+              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                ${totalPosVotes} vote${totalPosVotes === 1 ? '' : 's'}
+              </span>
+            </div>
+            <div class="space-y-4">
+              ${sorted.map((cand) => {
+                const votes = Number(cand.votes) || 0;
+                const pct = totalPosVotes > 0 ? Math.round((votes / totalPosVotes) * 100) : 0;
+                const isLeading = votes > 0 && votes === maxVotes;
+                return `
+                  <div>
+                    <div class="flex items-center justify-between text-sm mb-1.5 gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-800">${escapeHtml(cand.name)}</span>
+                        ${isLeading ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-900">Leading</span>' : ''}
+                      </div>
+                      <span class="font-mono font-bold text-slate-900 shrink-0">${votes} (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full ${isLeading ? 'bg-emerald-600' : 'bg-slate-400'} transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================
+     * ADMIN AUTHENTICATION & CONTROLS
+     * =========================================================
+     */
+    function openAdminGate() {
+      if (isAdminAuthenticated) {
+        switchView('admin');
+        return;
+      }
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-pin-error').classList.add('hidden');
+      openModal('modal-admin-pin');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 80);
+    }
+
+    function verifyAdminPin(event) {
+      event.preventDefault();
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (entered === String(electionState.adminPin)) {
+        isAdminAuthenticated = true;
+        closeModal('modal-admin-pin');
+        switchView('admin');
+        showToast('Admin access unlocked.', 'success');
+      } else {
+        document.getElementById('admin-pin-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminAuthenticated = false;
+      showToast('Admin session locked.', 'info');
+      switchView('voter');
+    }
+
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('.admin-tab-panel').forEach((el) => el.classList.add('hidden'));
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        btn.className = 'admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+      });
+
+      document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      if (activeBtn) {
+        activeBtn.className = 'admin-tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-800 text-white';
+      }
+    }
+
+    function renderAdminDashboard() {
+      const totalPositions = electionState.positions.length;
+      const totalVoters = electionState.accreditedPhones.length;
+      const totalVoted = Object.keys(electionState.votedRecords || {}).length;
+      const turnoutPct = totalVoters > 0 ? Math.round((totalVoted / totalVoters) * 100) : 0;
+
+      document.getElementById('admin-kpi-positions').textContent = totalPositions;
+      document.getElementById('admin-kpi-voters').textContent = totalVoters;
+      document.getElementById('admin-kpi-voted').textContent = totalVoted;
+      document.getElementById('admin-kpi-turnout').textContent = `${turnoutPct}%`;
+
+      // Tab 1: Live Results
+      document.getElementById('admin-results-grid').innerHTML = buildPositionResultCardsHtml(electionState.positions);
+
+      // Tab 2: Schedule & Positions
+      document.getElementById('admin-input-title').value = electionState.electionTitle;
+      document.getElementById('admin-input-start').value = electionState.startWat;
+      document.getElementById('admin-input-end').value = electionState.endWat;
+      renderAdminPositionsList();
+
+      // Tab 3: Voters
+      renderAdminVotersList();
+
+      // Tab 4: Cloud Sync
+      const creds = getCloudCreds();
+      document.getElementById('admin-jsonbin-id').value = creds ? creds.binId : '';
+      document.getElementById('admin-jsonbin-key').value = creds ? creds.accessKey : '';
+    }
+
+    async function saveScheduleSettings(event) {
+      event.preventDefault();
+      const title = document.getElementById('admin-input-title').value.trim();
+      const startWat = document.getElementById('admin-input-start').value;
+      const endWat = document.getElementById('admin-input-end').value;
+
+      if (parseWatToUtcMs(endWat) <= parseWatToUtcMs(startWat)) {
+        showToast('End time must be after Start time.', 'error');
+        return;
+      }
+
+      electionState.electionTitle = title || 'Ilesgsosa 97 Election';
+      electionState.startWat = startWat;
+      electionState.endWat = endWat;
+      await pushCloudState(electionState);
+      updateClockAndState();
+      showToast('Election schedule updated (WAT).', 'success');
+    }
+
+    async function restoreOfficialDec19Schedule() {
+      electionState.startWat = OFFICIAL_START_WAT;
+      electionState.endWat = OFFICIAL_END_WAT;
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      updateClockAndState();
+      showToast('Restored Saturday, 19th Dec 2026 (10:00 AM – 4:00 PM WAT).', 'success');
+    }
+
+    async function quickSetCountdown() {
+      const now = Date.now();
+      electionState.startWat = formatUtcMsToWatInput(now + 2 * 60 * 1000);
+      electionState.endWat = formatUtcMsToWatInput(now + 6 * 3600 * 1000);
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      updateClockAndState();
+      showToast('Simulation: Countdown active (starts in 2 mins).', 'info');
+    }
+
+    async function quickStartNow() {
+      const now = Date.now();
+      electionState.startWat = formatUtcMsToWatInput(now - 60 * 1000);
+      electionState.endWat = formatUtcMsToWatInput(now + 6 * 3600 * 1000);
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      updateClockAndState();
+      showToast('Simulation: Polls are now OPEN.', 'success');
+    }
+
+    async function quickCloseNow() {
+      const now = Date.now();
+      electionState.startWat = formatUtcMsToWatInput(now - 2 * 3600 * 1000);
+      electionState.endWat = formatUtcMsToWatInput(now - 60 * 1000);
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      updateClockAndState();
+      showToast('Simulation: Voting closed & Public Results unlocked.', 'info');
+    }
+
+    function renderAdminPositionsList() {
+      const container = document.getElementById('admin-positions-list');
+      container.innerHTML = electionState.positions.map((pos, idx) => `
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Post #${idx + 1}</span>
+              <h4 class="font-display font-bold text-lg text-slate-900">${escapeHtml(pos.title)}</h4>
+            </div>
+            <button type="button" onclick="deletePosition('${escapeHtml(pos.id)}')" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">
+              Delete Post
+            </button>
+          </div>
+
+          <ul class="space-y-2">
+            ${pos.candidates.map((cand, cIdx) => `
+              <li class="flex items-center justify-between gap-2 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80 text-sm">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-full bg-emerald-800 text-white text-xs font-bold flex items-center justify-center shrink-0">${cIdx + 1}</span>
+                  <span class="font-medium text-slate-800">${escapeHtml(cand.name)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono text-slate-500">${cand.votes || 0}v</span>
+                  <button type="button" onclick="deleteCandidate('${escapeHtml(pos.id)}', '${escapeHtml(cand.id)}')" class="text-slate-400 hover:text-rose-600 text-xs px-1.5 py-0.5" title="Remove candidate">
+                    ✕
+                  </button>
+                </div>
+              </li>
+            `).join('')}
+          </ul>
+
+          <form onsubmit="handleAddCandidate(event, '${escapeHtml(pos.id)}')" class="flex gap-2 pt-1">
+            <input
+              type="text"
+              name="candidateName"
+              placeholder="Add contestant name..."
+              required
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-600 outline-none"
+            />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold shrink-0">
+              + Add
+            </button>
+          </form>
+        </div>
+      `).join('');
+    }
+
+    async function handleAddPosition(event) {
+      event.preventDefault();
+      const input = document.getElementById('new-position-title');
+      const title = input.value.trim();
+      if (!title) return;
+
+      electionState.positions.push({
+        id: 'pos_' + Date.now(),
+        title,
+        candidates: []
+      });
+      input.value = '';
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      showToast(`Added position: ${title}`, 'success');
+    }
+
+    async function deletePosition(posId) {
+      electionState.positions = electionState.positions.filter((p) => p.id !== posId);
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      showToast('Position removed.', 'info');
+    }
+
+    async function handleAddCandidate(event, posId) {
+      event.preventDefault();
+      const input = event.target.elements.candidateName;
+      const name = input.value.trim();
+      if (!name) return;
+
+      const pos = electionState.positions.find((p) => p.id === posId);
+      if (!pos) return;
+      pos.candidates.push({
+        id: 'cand_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name,
+        votes: 0
+      });
+      input.value = '';
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      showToast(`Added contestant: ${name}`, 'success');
+    }
+
+    async function deleteCandidate(posId, candId) {
+      const pos = electionState.positions.find((p) => p.id === posId);
+      if (!pos) return;
+      pos.candidates = pos.candidates.filter((c) => c.id !== candId);
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      showToast('Contestant removed.', 'info');
+    }
+
+    /**
+     * =========================================================
+     * ACCREDITED VOTERS MANAGEMENT
+     * =========================================================
+     */
+    function extractPhonesFromText(rawText) {
+      const tokens = rawText.split(/[\n,;/|]+/);
+      const valid = [];
+      for (const token of tokens) {
+        const norm = normalizePhone(token);
+        if (norm) valid.push(norm);
+      }
+      return valid;
+    }
+
+    async function handleBulkAddPhones(event) {
+      event.preventDefault();
+      const textarea = document.getElementById('bulk-phones-textarea');
+      const extracted = extractPhonesFromText(textarea.value);
+      if (extracted.length === 0) {
+        showToast('No valid international phone numbers found.', 'error');
+        return;
+      }
+
+      const existingSet = new Set(electionState.accreditedPhones);
+      let addedCount = 0;
+      for (const phone of extracted) {
+        if (!existingSet.has(phone)) {
+          existingSet.add(phone);
+          addedCount++;
+        }
+      }
+
+      electionState.accreditedPhones = Array.from(existingSet);
+      textarea.value = '';
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      showToast(`Added ${addedCount} new accredited voter(s).`, 'success');
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const extracted = extractPhonesFromText(String(e.target.result || ''));
+        const existingSet = new Set(electionState.accreditedPhones);
+        let addedCount = 0;
+        for (const phone of extracted) {
+          if (!existingSet.has(phone)) {
+            existingSet.add(phone);
+            addedCount++;
+          }
+        }
+        electionState.accreditedPhones = Array.from(existingSet);
+        event.target.value = '';
+        await pushCloudState(electionState);
+        renderAdminDashboard();
+        showToast(`Imported ${addedCount} new phone number(s) from ${file.name}.`, 'success');
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAdminVotersList() {
+      const query = (document.getElementById('voter-search-input')?.value || '').trim().toLowerCase();
+      const tbody = document.getElementById('admin-voters-tbody');
+      const filtered = electionState.accreditedPhones.filter((p) => p.toLowerCase().includes(query));
+
+      tbody.innerHTML = filtered.map((phone, idx) => {
+        const votedAt = electionState.votedRecords ? electionState.votedRecords[phone] : null;
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3 text-slate-400 text-xs">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-mono font-semibold text-slate-800">${escapeHtml(phone)}</td>
+            <td class="py-2.5 px-3">
+              ${votedAt
+                ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Voted</span>'
+                : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Pending</span>'}
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-500 font-mono">${votedAt ? escapeHtml(votedAt) : '—'}</td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="removeAccreditedPhone('${escapeHtml(phone)}')" class="text-xs text-rose-600 hover:underline font-medium">
+                Remove
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function removeAccreditedPhone(phone) {
+      electionState.accreditedPhones = electionState.accreditedPhones.filter((p) => p !== phone);
+      await pushCloudState(electionState);
+      renderAdminDashboard();
+      showToast(`Removed ${phone} from accredited list.`, 'info');
+    }
+
+    /**
+     * =========================================================
+     * CLOUD SYNC, PIN & EXPORT UTILITIES
+     * =========================================================
+     */
+    async function saveJsonBinCredentials(event) {
+      event.preventDefault();
+      const binId = document.getElementById('admin-jsonbin-id').value.trim();
+      const accessKey = document.getElementById('admin-jsonbin-key').value.trim();
+      if (!binId || !accessKey) {
+        showToast('Please enter both Bin ID and Access Key.', 'error');
+        return;
+      }
+      localStorage.setItem(CLOUD_CREDS_KEY, JSON.stringify({ binId, accessKey }));
+      updateStorageBanner();
+      try {
+        await pushCloudState(electionState);
+        showToast('Connected & synced election JSON to JSONBin.io!', 'success');
+      } catch (err) {
+        showToast(`Saved credentials, but sync failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function pullFromCloudNow() {
+      try {
+        const fetched = await fetchCloudState();
+        if (fetched) {
+          renderAdminDashboard();
+          updateClockAndState();
+          showToast('Refreshed latest election data from Cloud JSON.', 'success');
+        } else {
+          showToast('No Cloud JSON credentials configured yet.', 'info');
+        }
+      } catch (err) {
+        showToast(`Refresh failed: ${err.message}`, 'error');
+      }
+    }
+
+    function clearJsonBinCredentials() {
+      localStorage.removeItem(CLOUD_CREDS_KEY);
+      document.getElementById('admin-jsonbin-id').value = '';
+      document.getElementById('admin-jsonbin-key').value = '';
+      updateStorageBanner();
+      showToast('Disconnected Cloud JSON sync.', 'info');
+    }
+
+    function copyStarterJSON() {
+      const jsonStr = JSON.stringify(electionState, null, 2);
+      const tempArea = document.createElement('textarea');
+      tempArea.value = jsonStr;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Complete election JSON copied to clipboard!', 'success');
+      } catch (e) {
+        showToast('Unable to copy JSON automatically.', 'error');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    async function handleChangePin(event) {
+      event.preventDefault();
+      const newPin = document.getElementById('new-admin-pin').value.trim();
+      if (newPin.length < 4) {
+        showToast('PIN must be at least 4 characters.', 'error');
+        return;
+      }
+      electionState.adminPin = newPin;
+      document.getElementById('new-admin-pin').value = '';
+      await pushCloudState(electionState);
+      showToast('Admin PIN updated successfully.', 'success');
+    }
+
+    function openResetConfirmModal(mode) {
+      const titleEl = document.getElementById('reset-modal-title');
+      const descEl = document.getElementById('reset-modal-desc');
+      const confirmBtn = document.getElementById('reset-modal-confirm-btn');
+
+      if (mode === 'votes') {
+        titleEl.textContent = 'Clear All Cast Votes?';
+        descEl.textContent = 'This will reset all candidate vote counts to zero and allow accredited voters to vote again. Positions and voter phone numbers will remain intact.';
+        confirmBtn.onclick = async () => {
+          electionState.positions.forEach((p) => p.candidates.forEach((c) => { c.votes = 0; }));
+          electionState.votedRecords = {};
+          await pushCloudState(electionState);
+          closeModal('modal-reset-confirm');
+          renderAdminDashboard();
+          showToast('All cast votes have been cleared.', 'success');
+        };
+      } else {
+        titleEl.textContent = 'Restore Default Ilesgsosa 97 Slate?';
+        descEl.textContent = 'This will reset all positions, candidates, schedule, and accredited voters back to the original hardcoded defaults.';
+        confirmBtn.onclick = async () => {
+          const currentPin = electionState.adminPin;
+          const fresh = createDefaultState();
+          fresh.adminPin = currentPin;
+          await pushCloudState(fresh);
+          closeModal('modal-reset-confirm');
+          renderAdminDashboard();
+          updateClockAndState();
+          showToast('Default Ilesgsosa 97 election slate restored.', 'success');
+        };
+      }
+      openModal('modal-reset-confirm');
+    }
+
+    function exportResultsCSV() {
+      const rows = [['Position', 'Candidate', 'Votes', 'Percentage']];
+      for (const pos of electionState.positions) {
+        const total = pos.candidates.reduce((sum, c) => sum + (Number(c.votes) || 0), 0);
+        for (const cand of pos.candidates) {
+          const votes = Number(cand.votes) || 0;
+          const pct = total > 0 ? ((votes / total) * 100).toFixed(1) + '%' : '0.0%';
+          rows.push([`"${pos.title.replace(/"/g, '""')}"`, `"${cand.name.replace(/"/g, '""')}"`, votes, pct]);
+        }
+      }
+      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map((r) => r.join(',')).join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'ilesgsosa_97_election_results.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Exported results to CSV.', 'success');
+    }
+
+    /**
+     * =========================================================
+     * MODAL & TOAST HELPERS
+     * =========================================================
+     */
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-navy-900 text-white border-slate-700'
+      };
+      toast.className = `${colors[type] || colors.info} pointer-events-auto border rounded-2xl px-4 py-3 shadow-xl text-xs sm:text-sm font-medium transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * =========================================================
+     * INITIALIZATION ON WINDOW LOAD
+     * =========================================================
+     */
+    window.addEventListener('DOMContentLoaded', async () => {
+      updateStorageBanner();
+      updateClockAndState();
+      setInterval(updateClockAndState, 1000);
+
+      // Sync latest state from JSONBin.io if configured
+      try {
+        const cloudData = await fetchCloudState();
+        if (cloudData) {
+          lastKnownPhase = null; // Force view refresh with latest cloud schedule/votes
+          updateClockAndState();
+        }
+      } catch (e) {
+        console.warn('Initial cloud sync skipped:', e.message);
+      }
+    });
+  </script>
+</body>
+</html>
